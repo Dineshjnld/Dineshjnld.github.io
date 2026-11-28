@@ -305,3 +305,26 @@ h1 em, h2 em { color: var(--acid); font-style: normal; }
 @media (prefers-reduced-motion: reduce) {
   .hero-visual *, .project-card, .stack-card, .proof-card { animation: none !important; }
 }
+
+.project-index {
+  align-self: center;
+  min-width: 0;
+  padding: clamp(20px, 4vw, 54px);
+  color: #172522;
+  background: #c8e2d6;
+  border-radius: 3px;
+}
+.project-index h2 { margin: 0 0 24px; font: 500 14px var(--mono); }
+.project-index a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px 14px;
+  border-top: 1px solid #809f90;
+  padding: 22px 0;
+}
+.project-index small { grid-column: 1 / -1; font: 12px var(--mono); }
+.project-index strong { font-size: clamp(1.35rem, 2.5vw, 2.25rem); line-height: 1.1; letter-spacing: -.04em; }
+.project-index a:hover strong, .project-index a:focus-visible strong { text-decoration: underline; }
+.project-index a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.project-card { scroll-margin-top: 96px; }
+.mobile-menu:not(.is-open) { visibility: hidden; }
