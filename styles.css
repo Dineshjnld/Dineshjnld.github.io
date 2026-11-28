@@ -36,7 +36,7 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-padding-top: 88px; }
 
 body {
   margin: 0;
@@ -84,7 +84,7 @@ button { color: inherit; font: inherit; }
   transition: min-height 180ms ease, background 180ms ease, border-color 180ms ease, backdrop-filter 180ms ease;
 }
 
-.site-header.is-scrolled { min-height: 66px; border-color: var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(18px); }
+.site-header.is-scrolled { border-color: var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(18px); }
 .brand { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; letter-spacing: -0.02em; }
 .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; color: var(--bg); background: var(--acid); font: 600 12px var(--mono); letter-spacing: -0.08em; }
 .brand-name { color: var(--muted-bright); }
@@ -306,25 +306,30 @@ h1 em, h2 em { color: var(--acid); font-style: normal; }
   .hero-visual *, .project-card, .stack-card, .proof-card { animation: none !important; }
 }
 
-.project-index {
-  align-self: center;
-  min-width: 0;
-  padding: clamp(20px, 4vw, 54px);
-  color: #172522;
-  background: #c8e2d6;
-  border-radius: 3px;
-}
-.project-index h2 { margin: 0 0 24px; font: 500 14px var(--mono); }
-.project-index a {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 7px 14px;
-  border-top: 1px solid #809f90;
-  padding: 22px 0;
-}
-.project-index small { grid-column: 1 / -1; font: 12px var(--mono); }
-.project-index strong { font-size: clamp(1.35rem, 2.5vw, 2.25rem); line-height: 1.1; letter-spacing: -.04em; }
-.project-index a:hover strong, .project-index a:focus-visible strong { text-decoration: underline; }
-.project-index a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .project-card { scroll-margin-top: 96px; }
 .mobile-menu:not(.is-open) { visibility: hidden; }
+
+[data-theme="light"] { --acid: #426400; }
+.hero { align-items: center; min-height: auto; padding-block: clamp(46px, 7vw, 100px); }
+.hero h1 { font-size: clamp(3rem, 5.6vw, 5.5rem); letter-spacing: -.065em; }
+.hero h1 em { font-family: Georgia, serif; font-style: italic; font-weight: 400; font-size: 1.3em; }
+.workflow {
+  min-width: 0;
+  padding: clamp(22px, 3.5vw, 48px);
+  color: #19362a;
+  background: radial-gradient(ellipse at top right, #d7f7b9, transparent 60%), #c3ded0;
+  border-radius: 4px 36px 4px 4px;
+}
+.workflow-label { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.workflow h2 { margin: 22px 0 8px; color: inherit; font-size: clamp(2rem, 4vw, 3.6rem); letter-spacing: -.065em; line-height: 1; }
+.workflow-intro, .workflow details p { color: #314d40; font-size: 15px; line-height: 1.55; }
+.workflow-steps { margin: 26px 0 20px; border-bottom: 1px solid #839f8d; }
+.workflow details { border-top: 1px solid #839f8d; }
+.workflow summary { padding: 14px 0; cursor: pointer; font-weight: 600; }
+.workflow details p { margin: 0 0 16px; max-width: 40ch; }
+.workflow-source { display: inline-block; padding-block: 8px; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.workflow :focus-visible { outline: 2px solid #19362a; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .hero h1 { font-size: clamp(2.65rem, 10.8vw, 4rem); }
+  .hero { gap: 32px; }
+}

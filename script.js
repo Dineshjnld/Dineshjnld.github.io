@@ -118,13 +118,3 @@ document.addEventListener("keydown", (event) => {
     menuToggle.focus();
   }
 });
-
-document.querySelectorAll(".project-index a").forEach((link) => {
-  link.addEventListener("click", () => {
-    const project = document.querySelector(link.hash);
-    if (project.classList.contains("is-hidden")) {
-      document.querySelector('[data-filter="all"]').click();
-    }
-    project.focus({ preventScroll: true });
-  });
-});
