@@ -1,0 +1,11 @@
+{
+  "name":"dinesh-portfolio-agent",
+  "main":"worker.js",
+  "compatibility_date":"2026-05-01",
+  "workers_dev":true,
+  "vars":{"GEMINI_MODEL":"gemini-3.8-flash"},
+  "ratelimits":[
+    {"name":"VISITOR_LIMIT","namespace_id":"401","simple":{"limit":8,"period":60}},
+    {"name":"SITE_LIMIT","namespace_id":"402","simple":{"limit":40,"period":60}}
+  ]
+}

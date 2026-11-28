@@ -26,6 +26,8 @@
     <link rel="stylesheet" href="studio.css" />
     <script defer src="script.js"></script>
     <script type="module" src="sculpture.js"></script>
+  <link rel="stylesheet" href="/assistant.css" />
+    <script type="module" src="/assistant.js"></script>
   </head>
 
   <body>
@@ -39,6 +41,7 @@
         </a>
 
         <nav class="desktop-nav" aria-label="Primary navigation">
+          <a href="/universe/">Universe</a>
           <a href="#work">Work</a>
           <a href="#experience">Experience</a>
           <a href="#stack">Stack</a>
@@ -63,6 +66,7 @@
         </div>
 
         <nav class="mobile-menu" id="mobile-menu" data-mobile-menu aria-label="Mobile navigation">
+          <a href="/universe/">Universe</a>
           <a href="#work">Work <span>01</span></a>
           <a href="#experience">Experience <span>02</span></a>
           <a href="#stack">Stack <span>03</span></a>
@@ -150,7 +154,7 @@
               <article id="deltasan" tabindex="-1" class="project-card" data-category="agentic platform">
                 <div class="project-body"><h3>DeltaSAN</h3><p>I built a configurable agent-network builder and demonstrated a Telangana public-service assistant that returns official sources. BUILDERS 2026 selected our entry among the top 100 from nearly 10,000 profiles.</p><div class="tag-list"><span>Neuro SAN</span><span>Multi-agent orchestration</span><span>AWS</span></div></div>
               </article>
-              <article class="project-card" data-category="platform">
+              <article id="hospitality" class="project-card" data-category="platform">
                 <div class="project-body"><h3>Hospitality AI Assistant</h3><p>I built a conversational search tool that retrieves relevant passages from hospitality documents before generating an answer. A FastAPI service handles ingestion and retrieval for the React interface.</p><div class="tag-list"><span>OpenAI</span><span>ChromaDB</span><span>FastAPI</span><span>React</span></div></div>
               </article>
               <article id="voice-copilot" tabindex="-1" class="project-card reveal reveal-delay-1" data-category="agentic platform">
@@ -168,7 +172,7 @@
                 </div>
               </article>
 
-              <article class="project-card reveal" data-category="platform agentic">
+              <article id="road-safety" class="project-card reveal" data-category="platform agentic">
                 <div class="project-topline"><span>03 / Intelligence</span><span>Road safety</span></div>
                 <div class="project-visual visual-map">
                   <div class="map-grid"></div>
@@ -325,5 +329,6 @@
     </div>
 
     <div class="toast" data-toast role="status" aria-live="polite">Email copied to clipboard</div>
+  <button type="button" class="ask-launch" data-open-assistant>Ask about Dinesh</button>
   </body>
 </html>
