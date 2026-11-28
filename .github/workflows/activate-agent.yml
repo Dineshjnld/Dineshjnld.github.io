@@ -1,5 +1,12 @@
 name: Activate Gemini portfolio assistant
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - netlify/functions/**
+      - portfolio-data.js
+      - .github/workflows/activate-agent.yml
 
 permissions:
   contents: write
