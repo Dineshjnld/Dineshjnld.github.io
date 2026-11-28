@@ -2,6 +2,26 @@ import {chapters} from './data.js';
 const $ = id => document.getElementById(id);
 const keys = new Set();
 const visited = new Set();
+const touchKeys = new Map();
+let steering = 0, steeringPointer = null, viewYaw = 0, viewPitch = 0, cameraGesture = null;
+function resetInput(){
+  keys.clear();
+  touchKeys.clear();
+  steering = 0;
+  steeringPointer = null;
+  cameraGesture = null;
+  $('stick').style.transform = '';
+  document.querySelectorAll('[data-key]').forEach(button=>button.classList.remove('held'));
+}
+function resetView(){
+  viewYaw = 0;
+  viewPitch = 0;
+  $('camera-reset').classList.remove('offset');
+}
+$('camera-reset').onclick = resetView;
+function driving(){
+  return playing && !dialog.open && !graph;
+}
 const dialog = $('chapter');
 let current = null, playing = false, drive, warp, graph, sound;
 function enter(){
@@ -27,7 +47,7 @@ function show(chapter){
   }));
   if(chapter.name==='Phoenix') addTrainingExercise();
   if(chapter.name==='Family') addFamilyJournal();
-  keys.clear();
+  resetInput();
   if(!dialog.open) dialog.showModal();
 }
 function addTrainingExercise(){
@@ -91,7 +111,7 @@ function setKey(key, active){
   if(active) keys.add(key); else keys.delete(key);
 }
 addEventListener('keydown', e=>{
-  if(!playing || dialog.open || graph) return;
+  if(!driving() || e.target.closest?.('button, a') && (e.key==='Enter' || e.key===' ')) return;
   const key = e.key.toLowerCase();
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)){
     e.preventDefault();
@@ -100,15 +120,46 @@ addEventListener('keydown', e=>{
   if(key==='e' && current) show(current);
 });
 addEventListener('keyup', e=>setKey(e.key.toLowerCase(),false));
-addEventListener('blur', ()=>keys.clear());
+addEventListener('blur', resetInput);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) resetInput(); });
+const steer = $('steer');
+function sampleSteering(e){
+  const bounds = steer.getBoundingClientRect();
+  const dx = e.clientX - (bounds.left + bounds.width / 2);
+  const dy = e.clientY - (bounds.top + bounds.height / 2);
+  const limit = bounds.width * .31;
+  const scale = Math.min(1, limit / (Math.hypot(dx,dy) || 1));
+  steering = Math.max(-1,Math.min(1,dx / limit));
+  if(Math.abs(steering)<.09) steering=0;
+  $('stick').style.transform = 'translate('+dx*scale+'px,'+dy*scale+'px)';
+}
+steer.onpointerdown = e=>{
+  if(!driving() || steeringPointer!==null) return;
+  steeringPointer=e.pointerId;
+  steer.setPointerCapture(e.pointerId);
+  sampleSteering(e);
+};
+steer.onpointermove = e=>{ if(e.pointerId===steeringPointer) sampleSteering(e); };
+function releaseSteering(e){
+  if(e.pointerId!==steeringPointer) return;
+  steeringPointer=null;
+  steering=0;
+  $('stick').style.transform='';
+}
+steer.onpointerup = steer.onpointercancel = steer.onlostpointercapture = releaseSteering;
 document.querySelectorAll('[data-key]').forEach(button=>{
   button.onpointerdown = e=>{
+    if(!driving()) return;
     e.preventDefault();
     button.setPointerCapture(e.pointerId);
-    setKey(button.dataset.key,true);
+    touchKeys.set(e.pointerId,button.dataset.key);
+    button.classList.add('held');
   };
-  button.onlostpointercapture = ()=>setKey(button.dataset.key,false);
-  button.onpointerup = ()=>setKey(button.dataset.key,false);
+  function releasePedal(e){
+    touchKeys.delete(e.pointerId);
+    if(![...touchKeys.values()].includes(button.dataset.key)) button.classList.remove('held');
+  }
+  button.onpointerup = button.onpointercancel = button.onlostpointercapture = releasePedal;
 });
 $('sound').onclick = async ()=>{
   if(!drive) return;
@@ -129,7 +180,7 @@ $('sound').onclick = async ()=>{
   $('sound').setAttribute('aria-pressed',sound.enabled);
 };
 $('network').onclick = ()=>{
-  keys.clear();
+  resetInput();
   if(graph){
     graph.remove();
     graph = null;
@@ -170,12 +221,48 @@ async function startWorld(){
   const renderer = new T.WebGLRenderer({antialias:true});
   const scene = new T.Scene();
   scene.fog = new T.FogExp2(0xb58071,.0045);
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
+  const compact = matchMedia('(pointer: coarse)').matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,compact ? 1.3 : 1.65));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.4;
-  $('world').append(renderer.domElement);
+  const canvas = renderer.domElement;
+  $('world').append(canvas);
+  const waypoints = [];
+  const ray = new T.Raycaster();
+  const pointer = new T.Vector2();
+  canvas.onpointerdown = e=>{
+    if(!driving() || cameraGesture || e.button!==0) return;
+    cameraGesture={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,dragged:false};
+    canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointermove = e=>{
+    const gesture=cameraGesture;
+    if(gesture?.id!==e.pointerId) return;
+    const dx=e.clientX-gesture.x, dy=e.clientY-gesture.y;
+    if(!gesture.dragged && Math.hypot(e.clientX-gesture.startX,e.clientY-gesture.startY)<7) return;
+    gesture.dragged=true;
+    gesture.x=e.clientX;
+    gesture.y=e.clientY;
+    viewYaw-=dx*.008;
+    viewPitch=Math.min(.65,Math.max(-.33,viewPitch+dy*.006));
+    $('camera-reset').classList.add('offset');
+  };
+  canvas.onpointerup=e=>{
+    const gesture=cameraGesture;
+    if(gesture?.id!==e.pointerId) return;
+    cameraGesture=null;
+    if(gesture.dragged) return;
+    const bounds=canvas.getBoundingClientRect();
+    pointer.set((e.clientX-bounds.left)/bounds.width*2-1,-(e.clientY-bounds.top)/bounds.height*2+1);
+    ray.setFromCamera(pointer,camera);
+    const hit=ray.intersectObjects(waypoints,false)[0];
+    if(hit) travel(hit.object.userData.chapter);
+  };
+  canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(cameraGesture?.id===e.pointerId) cameraGesture=null;
+  };
   const camera = new T.PerspectiveCamera(50,1,.2,480);
   function size(){
     renderer.setSize(innerWidth,innerHeight);
@@ -193,7 +280,7 @@ async function startWorld(){
   sun.position.set(-58,61,-63);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera,{left:-105,right:105,top:105,bottom:-105,near:1,far:200});
-  sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.mapSize.setScalar(compact ? 1024 : 2048);
   sun.shadow.bias = -.00035;
   scene.add(sun);
   const mat = (color,opts={})=>new T.MeshStandardMaterial({color,...opts});
@@ -268,6 +355,8 @@ async function startWorld(){
     const tx=new T.CanvasTexture(canvas);tx.colorSpace=T.SRGBColorSpace;
     const marker=new T.Sprite(new T.SpriteMaterial({map:tx}));
     marker.position.set(x,y,z);marker.scale.set(7.4,1.85,1);
+    marker.userData.chapter=chapter;
+    waypoints.push(marker);
     scene.add(marker);
   }
   const rings=[];
@@ -330,7 +419,8 @@ async function startWorld(){
     wheel.rotation.z=Math.PI/2;wheel.position.set(x,.37,z);
     wheel.castShadow=true;car.add(wheel);
   }
-  const target=new T.Vector3(), chase=new T.Vector3(), heading=new T.Vector3();
+  const target=new T.Vector3(), chase=new T.Vector3();
+  const speedLabel=$('speed'), progressLabel=$('progress');
   camera.position.set(3,5,60);
   let speed=0, yaw=0, prev=performance.now();
   function allowed(x,z){
@@ -341,32 +431,40 @@ async function startWorld(){
     car.position.set(c.x+(c.x<0?4:-4),0,c.z);
     yaw=c.x<0 ? Math.PI/2 : -Math.PI/2;
     speed=0;
+    resetView();
   };
   drive=()=>{
     const now=performance.now(), dt=Math.min(.05,(now-prev)/1000);
     prev=now;
     if(playing){
-      if(!dialog.open && !graph){
-        const forward=keys.has('w')||keys.has('arrowup');
-        const back=keys.has('s')||keys.has('arrowdown');
-        const turn=Number(keys.has('a')||keys.has('arrowleft'))-Number(keys.has('d')||keys.has('arrowright'));
+      if(driving()){
+        const pressed=[...touchKeys.values()];
+        const forward=keys.has('w')||keys.has('arrowup')||pressed.includes('w');
+        const back=keys.has('s')||keys.has('arrowdown')||pressed.includes('s');
+        const turn=T.MathUtils.clamp(Number(keys.has('a')||keys.has('arrowleft'))-Number(keys.has('d')||keys.has('arrowright'))-steering,-1,1);
         speed=T.MathUtils.clamp(speed+(Number(forward)-Number(back))*15*dt,-7,24);
         speed*=Math.exp(-dt*((forward || back) ? .55 : 2.8));
         yaw+=turn*dt*1.75*Math.min(1,Math.abs(speed)/3)*Math.sign(speed);
         const nx=car.position.x-Math.sin(yaw)*speed*dt,nz=car.position.z-Math.cos(yaw)*speed*dt;
-        if(allowed(nx,nz))car.position.set(nx,0,nz);else speed=0;
+        if(allowed(nx,nz)) car.position.set(nx,0,nz);
+        else if(allowed(nx,car.position.z) && Math.abs(nx-car.position.x)>.001) car.position.x=nx;
+        else if(allowed(car.position.x,nz) && Math.abs(nz-car.position.z)>.001) car.position.z=nz;
+        else speed=0;
       }
       car.rotation.y=yaw;
-      heading.set(Math.sin(yaw),0,Math.cos(yaw));
-      chase.copy(car.position).addScaledVector(heading,9).add(new T.Vector3(0,4.9,0));
-      camera.position.lerp(chase,1-Math.exp(-dt*5));
-      target.copy(car.position).addScaledVector(heading,-6);target.y=1.4;
+      const orbit=yaw+viewYaw;
+      const distance=compact ? 11 : 9;
+      chase.set(car.position.x+Math.sin(orbit)*distance,4.9+viewPitch*8,car.position.z+Math.cos(orbit)*distance);
+      camera.position.lerp(chase,1-Math.exp(-dt*7));
+      target.set(car.position.x-Math.sin(yaw)*3,1.4,car.position.z-Math.cos(yaw)*3);
       camera.lookAt(target);
       current=chapters.find(c=>Math.hypot(c.x-car.position.x,c.z-car.position.z)<6);
       $('near').hidden=!current;
       if(current)$('near').textContent='Explore '+current.name;
-      const status=Math.round(Math.abs(speed)*3.6)+' km/h · '+visited.size+'/'+chapters.length+' chapters';
-      if($('status').textContent!==status)$('status').textContent=status;
+      const kph=String(Math.round(Math.abs(speed)*3.6));
+      if(speedLabel.textContent!==kph) speedLabel.textContent=kph;
+      const progress=visited.size+'/'+chapters.length+' chapters';
+      if(progressLabel.textContent!==progress) progressLabel.textContent=progress;
       [...$('places').children].forEach((b,i)=>b.classList.toggle('active',visited.has(chapters[i].name)));
     }else{
       camera.position.set(-35,21,58);
