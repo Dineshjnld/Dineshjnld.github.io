@@ -118,3 +118,27 @@ document.addEventListener("keydown", (event) => {
     menuToggle.focus();
   }
 });
+
+const samples = {
+  known: {
+    log: "Batch input file missing: daily.csv",
+    check: "Matches the missing-file rule.",
+    route: "Rule-based classification",
+    result: "Missing input. Check the upstream file delivery."
+  },
+  novel: {
+    log: "Merge stopped after inputs arrived in an unexpected order",
+    check: "No configured rule matches this message.",
+    route: "Gemini fallback",
+    result: "Possible sequencing issue. Inspect job dependencies and input timestamps."
+  }
+};
+const trace = document.querySelector(".trace-panel");
+function showTrace() {
+  const sample = samples[trace.querySelector("input:checked").value];
+  for (const [key, value] of Object.entries(sample)) {
+    trace.querySelector(`[data-${key}]`).textContent = value;
+  }
+}
+trace.addEventListener("change", showTrace);
+showTrace();
