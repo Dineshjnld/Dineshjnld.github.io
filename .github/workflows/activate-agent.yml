@@ -1,5 +1,9 @@
 name: Activate Gemini portfolio assistant
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/activate-agent.yml', 'agent/**']
 permissions:
   contents: write
   pages: write
@@ -17,15 +21,15 @@ jobs:
         run: |
           test -n "$TOKEN" && test -n "$ACCOUNT" && test -n "$KEY" || { echo "Add the three repository secrets first."; exit 1; }
       - name: Deploy Worker and install Gemini secret
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: agent
-          command: deploy
-          secrets: GEMINI_API_KEY
+        working-directory: agent
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.169.0 deploy --config wrangler.json
+          printf '%s' "$GEMINI_API_KEY" | npx --yes wrangler@4.169.0 secret put GEMINI_API_KEY --config wrangler.json
       - name: Verify inference before enabling public chat
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
