@@ -1,50 +1,61 @@
 name: Activate Gemini portfolio assistant
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/activate-agent.yml', 'agent/**']
+on: workflow_dispatch
+
 permissions:
   contents: write
   pages: write
+
 jobs:
   activate:
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
+    env:
+      SITE_NAME: dinesh-portfolio-chat-793987949
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
-      - name: Check required secrets
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check hosting access
         env:
-          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          test -n "$TOKEN" && test -n "$ACCOUNT" && test -n "$KEY" || { echo "Add the three repository secrets first."; exit 1; }
-      - name: Deploy Worker and install Gemini secret
-        working-directory: agent
+          test -n "$NETLIFY_AUTH_TOKEN" && test -n "$GEMINI_API_KEY" || { echo "Add NETLIFY_AUTH_TOKEN and GEMINI_API_KEY as repository secrets."; exit 1; }
+      - name: Find or create the dedicated chat project
+        run: |
+          set -euo pipefail
+          api=https://api.netlify.com/api/v1/sites
+          site_id=""
+          for ((page=1; ; page++)); do
+            sites=$(curl -fsS -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" "$api?per_page=100&page=$page")
+            site_id=$(jq -r --arg name "$SITE_NAME" '.[] | select(.name == $name) | .id' <<< "$sites")
+            if [[ -n "$site_id" || $(jq length <<< "$sites") -lt 100 ]]; then break; fi
+          done
+          if [[ -z "$site_id" ]]; then
+            site_id=$(curl -fsS -X POST -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" -H 'Content-Type: application/json' -d "$(jq -n --arg name "$SITE_NAME" '{name:$name}')" "$api" | jq -er '.id')
+          fi
+          echo "NETLIFY_SITE_ID=$site_id" >> "$GITHUB_ENV"
+      - name: Install and deploy the chat function
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           set -euo pipefail
-          npx --yes wrangler@4.169.0 deploy --config wrangler.json
-          printf '%s' "$GEMINI_API_KEY" | npx --yes wrangler@4.169.0 secret put GEMINI_API_KEY --config wrangler.json
-      - name: Verify inference before enabling public chat
+          npm install --global netlify-cli@27.20.1 --no-audit --no-fund
+          netlify env:set GEMINI_API_KEY "$GEMINI_API_KEY" --context production --site "$NETLIFY_SITE_ID" >/dev/null
+          mkdir -p "$RUNNER_TEMP/chat-public"
+          echo 'Portfolio chat service' > "$RUNNER_TEMP/chat-public/index.html"
+          netlify deploy --prod --no-build --dir "$RUNNER_TEMP/chat-public" --functions netlify/functions --site "$NETLIFY_SITE_ID"
+      - name: Verify a Gemini response and activate it on Pages
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          sub=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -er '.result.subdomain')
-          url="https://dinesh-portfolio-agent.$sub.workers.dev/chat"
-          curl --retry 5 --retry-all-errors --retry-delay 4 -fsS "$url" -H 'Origin: https://dineshjnld.github.io' -H 'Content-Type: application/json' --data '{"question":"What is DeltaSAN?"}' | jq -e '.answer | strings | length > 0' >/dev/null
+          url="https://$SITE_NAME.netlify.app/chat"
+          curl --retry 4 --retry-all-errors --retry-delay 4 -fsS "$url" -H 'Origin: https://dineshjnld.github.io' -H 'Content-Type: application/json' --data '{"question":"What is DeltaSAN?"}' | jq -e '.answer | strings | length > 0' >/dev/null
           jq -n --arg endpoint "$url" '{endpoint:$endpoint}' > agent-config.json
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git add agent-config.json
-          if ! git diff --cached --quiet; then git commit -m "Enable verified Gemini assistant endpoint"; git push origin HEAD:main; fi
-      - name: Refresh public Pages build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          if ! git diff --cached --quiet; then git commit -m "Enable verified Netlify Gemini endpoint"; git push origin HEAD:main; fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent

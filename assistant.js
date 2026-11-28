@@ -11,7 +11,7 @@ const input=dialog.querySelector("input"),form=dialog.querySelector("form"),hist
 const turns=[];
 let busy=false, endpoint="", lastTopic;
 fetch("/agent-config.json",{cache:"no-cache"}).then(r=>r.json()).then(config=>{
-  if(config.endpoint && /^https:\/\/dinesh-portfolio-agent\.[a-z0-9-]+\.workers\.dev\/chat$/.test(config.endpoint)){
+  if (config.endpoint === "https://dinesh-portfolio-chat-793987949.netlify.app/chat") {
     endpoint=config.endpoint;mode.textContent="Gemini assistant · questions are sent to Google for inference";
   }
 }).catch(()=>{});
