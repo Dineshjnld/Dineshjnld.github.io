@@ -110,21 +110,21 @@ copyButton.addEventListener("click", async () => {
   }
 });
 
-const tiltQuery = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-if (tiltQuery.matches) {
-  document.querySelectorAll(".project-card, .stack-card, .proof-card").forEach((card) => {
-    card.addEventListener("pointermove", (event) => {
-      const bounds = card.getBoundingClientRect();
-      const x = (event.clientX - bounds.left) / bounds.width;
-      const y = (event.clientY - bounds.top) / bounds.height;
-      const rotateX = (0.5 - y) * 5;
-      const rotateY = (x - 0.5) * 7;
-      card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
-    });
-    card.addEventListener("pointerleave", () => {
-      card.style.transform = "";
-    });
-  });
-}
-
 document.querySelector("[data-year]").textContent = new Date().getFullYear();
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && mobileMenu.classList.contains("is-open")) {
+    closeMenu();
+    menuToggle.focus();
+  }
+});
+
+document.querySelectorAll(".project-index a").forEach((link) => {
+  link.addEventListener("click", () => {
+    const project = document.querySelector(link.hash);
+    if (project.classList.contains("is-hidden")) {
+      document.querySelector('[data-filter="all"]').click();
+    }
+    project.focus({ preventScroll: true });
+  });
+});
