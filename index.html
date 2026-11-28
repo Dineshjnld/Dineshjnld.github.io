@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101311" />
+    <meta name="theme-color" content="#11101b" />
     <meta
       name="description"
       content="Portfolio of Jonnalagadda Dinesh — Frontier AI Engineer building production-ready AI systems, data platforms, and agentic workflows."
@@ -15,7 +15,7 @@
     />
     <meta property="og:type" content="website" />
     <title>Jonnalagadda Dinesh — Frontier AI Engineer</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23d4f65a'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial' font-size='22' font-weight='700' fill='%23101311'%3EJD%3C/text%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ffb698'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial' font-size='22' font-weight='700' fill='%2311101b'%3EJD%3C/text%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,6 +24,7 @@
     />
     <link rel="stylesheet" href="styles.css" />
     <script defer src="script.js"></script>
+    <script type="module" src="sculpture.js"></script>
   </head>
 
   <body>
@@ -84,17 +85,11 @@
             </div>
           </div>
 
-          <aside class="workflow" aria-labelledby="workflow-title">
-            <p class="workflow-label">Featured innovation</p>
-            <h2 id="workflow-title">AP Innovate Hub</h2>
-            <p class="workflow-intro">How an officer's idea travels across districts.</p>
-            <div class="workflow-steps">
-              <details name="hub-workflow" open><summary>Submit a proposal</summary><p>An officer describes the idea and attaches supporting material so colleagues can review it.</p></details>
-              <details name="hub-workflow"><summary>Find related work</summary><p>I implemented duplicate proposal discovery using Hugging Face embeddings so officers can find related ideas even when the wording differs. Real-time discussion lets colleagues compare approaches across districts.</p></details>
-              <details name="hub-workflow"><summary>Review and approve</summary><p>A multi-tier approval workflow routes proposals through review. Activity updates keep collaborators informed.</p></details>
-            </div>
-            <a class="workflow-source" href="https://github.com/Dineshjnld/ap-innovate#architecture-overview">Explore the architecture <span aria-hidden="true">↗</span></a>
-          </aside>
+          <figure class="sculpture" aria-label="Abstract three-dimensional sculpture inspired by layers of data">
+            <div class="sculpture-fallback" aria-hidden="true"></div>
+            <canvas aria-hidden="true"></canvas>
+            <button class="motion-control" type="button" hidden>Pause motion</button>
+          </figure>
         </section>
 
         <section class="signal-bar" aria-label="Career highlights">
@@ -139,7 +134,13 @@
                     An AI-assisted collaboration platform for AP Police officers to submit, discover, and manage
                     innovation proposals across districts.
                   </p>
-                  <div class="tag-list"><span>React</span><span>Node.js</span><span>PostgreSQL</span><span>Socket.IO</span><span>Embeddings</span></div>
+                  <div class="workflow-steps">
+              <details name="hub-workflow" open><summary>Submit a proposal</summary><p>An officer describes the idea and attaches supporting material so colleagues can review it.</p></details>
+              <details name="hub-workflow"><summary>Find related work</summary><p>I implemented duplicate proposal discovery using Hugging Face embeddings so officers can find related ideas even when the wording differs. Real-time discussion lets colleagues compare approaches across districts.</p></details>
+              <details name="hub-workflow"><summary>Review and approve</summary><p>A multi-tier approval workflow routes proposals through review. Activity updates keep collaborators informed.</p></details>
+            </div>
+            <a class="workflow-source" href="https://github.com/Dineshjnld/ap-innovate#architecture-overview">Explore the architecture <span aria-hidden="true">↗</span></a>
+          <div class="tag-list"><span>React</span><span>Node.js</span><span>PostgreSQL</span><span>Socket.IO</span><span>Embeddings</span></div>
                 </div>
               </article>
 
