@@ -5,7 +5,7 @@ const menuToggle = document.querySelector("[data-menu-toggle]");
 const mobileMenu = document.querySelector("[data-mobile-menu]");
 
 const savedTheme = localStorage.getItem("dinesh-theme");
-if (savedTheme === "light") root.dataset.theme = "light";
+if (savedTheme === "dark") delete root.dataset.theme;
 
 function syncThemeButton() {
   const isLight = root.dataset.theme === "light";
@@ -142,3 +142,12 @@ function showTrace() {
 }
 trace.addEventListener("change", showTrace);
 showTrace();
+
+function revealLinkedProject() {
+  const card = document.getElementById(location.hash.slice(1));
+  if (card?.matches(".project-card.is-hidden")) {
+    document.querySelector('[data-filter="all"]').click();
+    card.scrollIntoView();
+  }
+}
+window.addEventListener("hashchange", revealLinkedProject);

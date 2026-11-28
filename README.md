@@ -1,3 +1,7 @@
+## Build the portfolio
+
+Run `npm ci` and `npm run build` using Node.js 24. The landing components in `src/build.tsx` render into `src/page.html` to generate `index.html`. Commit the generated HTML with source changes for GitHub Pages.
+
 <div align="center">
 
 <!-- HERO / IDENTITY -->

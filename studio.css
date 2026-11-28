@@ -1,0 +1,54 @@
+:root {
+  --bg: #11151c; --bg-soft: #171d26; --surface: #1b222d; --surface-strong: #263040;
+  --ink: #f5f4ed; --muted: #afb8c7; --muted-bright: #d3d9e2; --acid: #a9c4ff;
+  --acid-soft: #9bbcff21;
+}
+[data-theme="light"] {
+  --bg: #f5f4ee; --bg-soft: #eaeae3; --surface: #fbfaf5; --surface-strong: #e4e6e1;
+  --ink: #171b22; --muted: #57606a; --muted-bright: #38414a; --acid: #244bc2;
+  --acid-soft: #244bc214; --line: #22283226; --line-strong: #22283252;
+}
+body::before { display: none; }
+.site-header { border-color: var(--line); }
+.brand-mark { border-radius: 8px; }
+.masthead, .selected { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+.masthead { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 5%; padding-block: clamp(32px,5vw,76px); }
+.mast-role, .cover-copy small { font: 12px/1.4 var(--mono); }
+.mast-role { margin-bottom: 20px; color: var(--muted-bright); }
+.mast-role span { margin-inline: 8px; color: var(--acid); }
+.mast-copy h1 { margin: 0 0 18px -.06em; font: 600 clamp(6rem,12vw,11rem)/.82 var(--sans); letter-spacing: -.095em; }
+.mast-copy h1 span { color: var(--acid); }
+.mast-bio { max-width: 44ch; margin: 30px 0; font-size: clamp(16px,1.45vw,21px); line-height: 1.5; color: var(--muted-bright); }
+.mast-actions, .selected-head { display: flex; align-items: center; gap: 22px; }
+.mast-actions a, .selected-head a { font-size: 14px; font-weight: 600; text-underline-offset: 4px; }
+.mast-actions a:first-child { background: var(--ink); color: var(--bg); border-radius: 7px; padding: 12px 18px; }
+.mast-actions a:last-child, .selected-head a { text-decoration: underline; }
+.studio-object { border-radius: 50% 50% 5px 5px; aspect-ratio: 1.35; background: radial-gradient(ellipse at 50% 48%, #ebf0ff, #ccd8ed 75%); border-color: #adbed4; }
+.studio-object::before { background-image: radial-gradient(#576b8c 1px,transparent 1px); background-size: 13px 13px; }
+.studio-object .sculpture-fallback { background: repeating-radial-gradient(ellipse at 46% 55%,#122f84 0 4%,#849ff7 5%,#edf5ff 6%,#1e52ce 8%); }
+.studio-object .motion-control { background: #142548; border: 0; }
+.selected { padding-bottom: clamp(40px,6vw,76px); }
+.selected-head { justify-content: space-between; padding-block: 18px; border-top: 1px solid var(--line-strong); }
+.selected-head h2 { margin: 0; font-size: clamp(25px,3vw,40px); }
+.covers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.cover { position: relative; overflow: hidden; isolation: isolate; display: flex; min-height: clamp(220px,20vw,290px); align-items: flex-end; padding: 20px; border-radius: 10px; color: #172027; }
+.routing { background: #c9d8ff; } .network { background: #cce5ca; } .scan { background: #ffcfaa; }
+.cover-art { position: absolute; inset: 0 0 42%; overflow: hidden; transition: transform .4s ease; }
+.cover:hover .cover-art, .cover:focus-visible .cover-art { transform: translateY(-4px) scale(1.04); }
+.cover-art i { position: absolute; display: block; }
+.routing i { width: 57%; height: 67%; left: calc(10% + var(--i)*1.7%); top: calc(-36% + var(--i)*6%); border: 2px solid #3153a5; border-radius: 0 0 35px 0; transform: skew(-30deg); }
+.network i { width: 33%; height: 80%; border: 1.5px solid #34654b; border-radius: 50%; left: 34%; top: -7%; transform-origin: 50% 70%; transform: rotate(calc(var(--i)*32.73deg)); }
+.scan i { width: calc(54% - var(--i)*3.4%); height: calc(110% - var(--i)*7%); border: 2px solid #96512f; left: 50%; top: 39%; transform: translate(-50%,-50%) rotate(26deg); }
+.cover-copy h3 { margin: 5px 0; font-size: clamp(22px,2.3vw,32px); line-height: 1.05; }
+.cover-copy span { font-size: 13px; }
+.cover-arrow { position: absolute; right: 15px; top: 12px; font-size: 21px; }
+@media(max-width:760px) {
+ .masthead { grid-template-columns: 1fr; gap: 22px; }
+ .masthead,.selected { width: calc(100% - 32px); }
+ .studio-object { aspect-ratio: 2.2; }
+ .covers { grid-template-columns: 1fr; }
+ .cover { min-height: 134px; align-items: center; padding-right: 35%; }
+ .cover-art { inset: 8% 1% 8% 67%; }
+ .cover-arrow { top: auto; bottom: 8px; }
+ .mast-copy h1 { font-size: clamp(5.5rem,18vw,8rem); }
+}

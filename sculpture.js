@@ -13,8 +13,8 @@ async function mountSculpture() {
   const sculpture = new THREE.Group();
   scene.add(sculpture);
 
-  // Stacked elliptical loops twist around a shared spine.
-  const geometry = new THREE.TorusGeometry(1, 0.059, 14, 112);
+  // Continuous trefoil with a polished, directional finish.
+  const geometry = new THREE.TorusKnotGeometry(0.92, 0.31, 240, 36, 2, 3);
   const material = new THREE.ShaderMaterial({
     vertexShader: `
       varying vec3 surface;
@@ -27,22 +27,14 @@ async function mountSculpture() {
       void main() {
         vec3 n = normalize(surface);
         float band = dot(n, normalize(vec3(-0.6, 0.85, 0.5)));
-        vec3 color = mix(vec3(0.16, 0.09, 0.25), vec3(0.56, 0.48, 0.89), smoothstep(-0.9, 0.1, band));
-        color = mix(color, vec3(1.0, 0.59, 0.44), smoothstep(0.15, 0.69, band));
+        vec3 color = mix(vec3(0.02, 0.06, 0.30), vec3(0.12, 0.38, 0.97), smoothstep(-0.9, 0.1, band));
+        color = mix(color, vec3(0.72, 0.91, 1.0), smoothstep(0.15, 0.69, band));
         color += vec3(0.52, 0.65, 0.74) * pow(max(band, 0.0), 12.0);
         color += vec3(0.24, 0.17, 0.32) * pow(1.0 - abs(n.z), 3.0);
         gl_FragColor = vec4(color, 1.0);
       }`
   });
-  for (let layer = 0; layer < 27; layer++) {
-    const t = layer / 26;
-    const ring = new THREE.Mesh(geometry, material);
-    const radius = 0.66 + 0.31 * Math.sin(t * Math.PI);
-    ring.scale.set(radius * 1.48, radius * 0.77, 0.88);
-    ring.rotation.set(Math.PI / 2, 0, t * 2.7);
-    ring.position.set(0.18 * Math.sin(t * Math.PI * 2), (t - 0.5) * 2.42, 0);
-    sculpture.add(ring);
-  }
+  sculpture.add(new THREE.Mesh(geometry, material));
 
   let moving = !preference.matches;
   let onScreen = true;
