@@ -36,7 +36,7 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-padding-top: 88px; }
 
 body {
   margin: 0;
@@ -84,7 +84,7 @@ button { color: inherit; font: inherit; }
   transition: min-height 180ms ease, background 180ms ease, border-color 180ms ease, backdrop-filter 180ms ease;
 }
 
-.site-header.is-scrolled { min-height: 66px; border-color: var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(18px); }
+.site-header.is-scrolled { border-color: var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(18px); }
 .brand { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; letter-spacing: -0.02em; }
 .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; color: var(--bg); background: var(--acid); font: 600 12px var(--mono); letter-spacing: -0.08em; }
 .brand-name { color: var(--muted-bright); }
