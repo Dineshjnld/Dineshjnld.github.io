@@ -75,9 +75,9 @@ filterButtons.forEach((button) => {
   });
 });
 
-const sectionLinks = [...document.querySelectorAll(".desktop-nav a")];
+const sectionLinks = [...document.querySelectorAll('.desktop-nav a[href^="#"]:not([href="#"])')];
 const sections = sectionLinks
-  .map((link) => document.querySelector(link.getAttribute("href")))
+  .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
   .filter(Boolean);
 
 const activeSectionObserver = new IntersectionObserver((entries) => {
