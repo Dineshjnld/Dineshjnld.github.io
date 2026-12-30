@@ -62,19 +62,19 @@ body::before { display: none; }
 .annual-link {
   display: flex; position: relative; isolation: isolate; overflow: hidden; align-items: center;
   padding: clamp(24px,4vw,56px); margin: 14px 0; border-radius: 12px;
-  background: radial-gradient(circle at 77% 50%,#203356,#080d19 45%); color: #fff8ec;
+  background: linear-gradient(115deg,#d6d2ff,#ffd4e4 62%,#ffdf94); color: #281455;
 }
-.annual-link small { color:#ffca79; font: 14px var(--mono); }
+.annual-link small { color:#4820c9; font: 14px var(--mono); }
 .annual-link h3 { font-size:clamp(26px,3vw,44px); max-width:22ch; line-height:1.07; margin:16px 0; }
-.annual-link p { color:#c1c9d8; max-width:42ch; }
+.annual-link p { color:#443b64; max-width:42ch; }
 .annual-link span { position:absolute; top:16px; right:22px; font-size:28px; }
 .annual-orbits { position:absolute; z-index:-1; left:76%; width:37%; aspect-ratio:1; transform:translate(-50%,0); }
 .annual-orbits i {
-  position:absolute; inset:34% 0; border:1px solid #ffca79bb; border-radius:100%;
+  position:absolute; inset:34% 0; border:1px solid #5a1ad6bb; border-radius:100%;
   transform:rotate(calc(var(--i) * 10deg));
 }
-.annual-orbits i:nth-child(3n) { border-color:#9fcbff; }
-.annual-orbits i::after { content:""; position:absolute; top:50%; right:-3px; width:6px; height:6px; background:#fff0ca; box-shadow:0 0 10px #ffca79; border-radius:50%; }
+.annual-orbits i:nth-child(3n) { border-color:#ec1460; }
+.annual-orbits i::after { content:""; position:absolute; top:50%; right:-3px; width:6px; height:6px; background:#ea1968; box-shadow:0 0 10px #ff83b9; border-radius:50%; }
 .play-link { display:inline-block; color:var(--acid); padding-block:10px; }
 @media(max-width:1100px) { .desktop-nav { margin-left:0; gap:14px; } }
 @media(max-width:760px) {

@@ -1,7 +1,7 @@
 (() => {
   const nodes = new Map();
   const edges = [];
-  const colors = ['#ffe0a3','#83baff','#ffac74','#6be3c1','#da9eff','#ff849c','#99dffb'];
+  const colors = ['#27204d','#254bdc','#c43a08','#007558','#831abc','#cb125d','#006486'];
   function add(id,label,group,detail,type,url) {
     if (!nodes.has(id)) nodes.set(id,{id,label,group,detail,type,url,links:[]});
     return nodes.get(id);
@@ -189,7 +189,7 @@
       ctx.fill();
       ctx.shadowBlur=0;
       if(n===selected||n===hover) {
-        ctx.strokeStyle='white';
+        ctx.strokeStyle='#372363';
         ctx.beginPath();
         ctx.arc(n.x,n.y,n.r+4,0,Math.PI*2);
         ctx.stroke();
@@ -206,7 +206,7 @@
       const x=Math.max(0,Math.min(w-width,n.x-width/2)),y=n.y-n.r-26;
       if(y<0||boxes.some(b=>x<b.x+b.width&&x+width>b.x&&Math.abs(y-b.y)<23)) continue;
       boxes.push({x,y,width});
-      ctx.fillStyle='#080d19e8';
+      ctx.fillStyle='#fffffff2';
       ctx.fillRect(x,y,width,21);
       ctx.fillStyle=colors[n.group];
       ctx.fillText(label,x+6,y+15);

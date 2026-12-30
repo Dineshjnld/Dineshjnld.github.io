@@ -13,6 +13,22 @@ const orbits = year.months.map((month,index) => {
   }
   return {points,count:Number(month[5])};
 });
+// Cache glossy particles so frames only project, depth-sort and composite them.
+const hues = [238,254,276,298,321,337,354,16,34,174,194,216];
+const pearls = hues.map(hue => {
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 96;
+  const paint = sprite.getContext('2d');
+  const finish = paint.createRadialGradient(29,23,2,48,48,47);
+  for (const [at,light] of [[0,99],[.15,88],[.4,66],[.76,48],[.92,33],[1,72]]) {
+    finish.addColorStop(at,'hsl('+hue+' 96% '+light+'%)');
+  }
+  paint.fillStyle = finish;
+  paint.beginPath();
+  paint.arc(48,48,47,0,tau);
+  paint.fill();
+  return sprite;
+});
 let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let visible = true;
 let elapsed = 0;
@@ -26,43 +42,39 @@ function render(time) {
   const w = canvas.width, h = canvas.height;
   const angle = elapsed+.32;
   const pitch = .62+tilt+.25*Math.sin(elapsed);
-  const scale = h*.247;
+  const scale = h*.238;
   ctx.clearRect(0,0,w,h);
-  ctx.globalCompositeOperation = 'lighter';
-  const glow = ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,h*.54);
-  glow.addColorStop(0,'#26346688');
-  glow.addColorStop(1,'#13152b00');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0,0,w,h);
+  const particles = [];
+  const sinA = Math.sin(angle), cosA = Math.cos(angle);
+  const sinP = Math.sin(pitch), cosP = Math.cos(pitch);
   for (const [index,orbit] of orbits.entries()) {
-    const points = orbit.points.map(([x,y,z]) => {
-      const a = x*Math.cos(angle)-y*Math.sin(angle);
-      const b = x*Math.sin(angle)+y*Math.cos(angle);
-      const depth = b*Math.sin(pitch)+z*Math.cos(pitch);
+    const path = new Path2D();
+    // Draw fine threads even for months with very few contributions.
+    function project(step) {
+      const [x,y,z] = orbit.points[step];
+      const a = x*cosA-y*sinA;
+      const b = x*sinA+y*cosA;
+      const depth = b*sinP+z*cosP;
       const perspective = scale*6/(6-depth);
-      return [w/2+a*perspective,h/2+(b*Math.cos(pitch)-z*Math.sin(pitch))*perspective,depth];
-    });
-    const color = index%4===0 ? '113,167,255' : '255,167,70';
-    for (let start=0; start<720; start+=12) {
-      ctx.beginPath();
-      for (const [x,y] of points.slice(start,start+13)) ctx.lineTo(x,y);
-      const light = Math.max(.1,.44+points[start][2]*.23);
-      ctx.strokeStyle = 'rgba('+color+','+light+')';
-      ctx.lineWidth = Math.max(1,h*.0015);
-      ctx.stroke();
+      return {x:w/2+a*perspective,y:h/2+(b*cosP-z*sinP)*perspective,depth,perspective};
     }
+    for (let step=0;step<=720;step+=3) {
+      const point=project(step);
+      path.lineTo(point.x,point.y);
+    }
+    ctx.strokeStyle='hsl('+hues[index]+' 90% 48% / .43)';
+    ctx.lineWidth=Math.max(1,h*.0023);
+    ctx.stroke(path);
     for (let i=0;i<orbit.count;i++) {
-      const [x,y,z] = points[Math.floor((i/orbit.count*720+elapsed*40+index*53)%720)];
-      const r = Math.max(1,(1.65+z*.65)*h/600);
-      ctx.fillStyle = 'rgba('+color+',.13)';
-      ctx.beginPath();
-      ctx.arc(x,y,r*3,0,tau);
-      ctx.fill();
-      ctx.fillStyle = 'rgba('+color+',.9)';
-      ctx.beginPath();
-      ctx.arc(x,y,r,0,tau);
-      ctx.fill();
+      const step=Math.floor((i/orbit.count*720+index*53)%720);
+      const point=project(step);
+      const radius=point.perspective*(.056+.049*(.5+.5*Math.cos(i*2.4+index)));
+      particles.push({...point,radius,index});
     }
+  }
+  particles.sort((a,b)=>a.depth-b.depth);
+  for(const {x,y,radius,index} of particles) {
+    ctx.drawImage(pearls[index],x-radius,y-radius,radius*2,radius*2);
   }
   if (visible && !paused) frame = requestAnimationFrame(render);
 }
@@ -71,6 +83,7 @@ function update() {
   render(performance.now());
 }
 motion.onclick = () => { paused = !paused; update(); };
+canvas.onpointerleave = () => { tilt = 0; };
 canvas.onpointermove = event => {
   if (!paused) tilt = (event.offsetY/canvas.clientHeight-.5)*1.25;
 };
