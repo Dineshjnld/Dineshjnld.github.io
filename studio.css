@@ -52,3 +52,48 @@ body::before { display: none; }
  .cover-arrow { top: auto; bottom: 8px; }
  .mast-copy h1 { font-size: clamp(5.5rem,18vw,8rem); }
 }
+
+/* The landing illustration echoes the contribution paths in the year review. */
+.studio-object { aspect-ratio: 1.18; border-radius: 48% 48% 20px 20px; }
+.studio-object canvas { filter: drop-shadow(0 18px 12px #173f9e38); }
+.mast-actions { flex-wrap: wrap; gap: 14px 22px; }
+.mast-actions a:last-child { color: var(--acid); }
+.menu-toggle { justify-content: center; }
+.annual-link {
+  display: flex; position: relative; isolation: isolate; overflow: hidden; align-items: center;
+  padding: clamp(24px,4vw,56px); margin: 14px 0; border-radius: 12px;
+  background: radial-gradient(circle at 77% 50%,#203356,#080d19 45%); color: #fff8ec;
+}
+.annual-link small { color:#ffca79; font: 14px var(--mono); }
+.annual-link h3 { font-size:clamp(26px,3vw,44px); max-width:22ch; line-height:1.07; margin:16px 0; }
+.annual-link p { color:#c1c9d8; max-width:42ch; }
+.annual-link span { position:absolute; top:16px; right:22px; font-size:28px; }
+.annual-orbits { position:absolute; z-index:-1; left:76%; width:37%; aspect-ratio:1; transform:translate(-50%,0); }
+.annual-orbits i {
+  position:absolute; inset:34% 0; border:1px solid #ffca79bb; border-radius:100%;
+  transform:rotate(calc(var(--i) * 10deg));
+}
+.annual-orbits i:nth-child(3n) { border-color:#9fcbff; }
+.annual-orbits i::after { content:""; position:absolute; top:50%; right:-3px; width:6px; height:6px; background:#fff0ca; box-shadow:0 0 10px #ffca79; border-radius:50%; }
+.play-link { display:inline-block; color:var(--acid); padding-block:10px; }
+@media(max-width:1100px) { .desktop-nav { margin-left:0; gap:14px; } }
+@media(max-width:760px) {
+  .studio-object { aspect-ratio:1.58; }
+  .mast-actions { font-size:13px; gap:12px; }
+  .mast-actions a { font-size:13px; }
+  .mast-actions a:first-child { padding:12px; }
+  .mast-copy h1 { font-size:clamp(76px,23vw,122px); }
+  .annual-link { padding-bottom:180px; }
+  .annual-orbits { width:260px; left:50%; bottom:-130px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes enter-title { from { clip-path: inset(0 0 100% 0); translate:0 20px; } to { clip-path:inset(-20%); translate:0; } }
+  .mast-copy h1 { animation: enter-title .7s cubic-bezier(.22,.8,.2,1) both; }
+  .cover-art i,.annual-orbits i { transition: rotate .7s cubic-bezier(.2,.8,.3,1),translate .7s ease; transition-delay: calc(var(--i) * 16ms); }
+  .network:is(:hover,:focus-visible) i { rotate:65deg; }
+  .routing:is(:hover,:focus-visible) i { translate:calc((var(--i) - 5) * 4px) 0; }
+  .scan:is(:hover,:focus-visible) i { rotate:calc((var(--i) - 5) * 6deg); }
+  .annual-link:is(:hover,:focus-visible) i { rotate:85deg; }
+  .mast-actions a,.annual-link span,.cover-arrow { transition:translate .25s ease; }
+  .mast-actions a:hover,.annual-link:hover span,.cover:hover .cover-arrow { translate:0 -4px; }
+}

@@ -102,6 +102,9 @@
   connect('BatchRelay prototype shortlist','project-batchrelay','recognizes');
   connect('August Paytm finalist','project-paytm-pulse','submitted project');
   connect('Deltaforce finalist','team-deltaforce','team');
+  member('deltasan','DeltaSAN',2,'An agent-network editor with a Telangana public-service assistant that returns official sources. The portfolio records a top 100 selection at BUILDERS.','Project','/#deltasan');
+  connect('event-49','deltasan','featured project');
+  connect('deltasan','Dineshjnld/Builders-Deltaforce','related repository');
   const canvas=byId('space'), ctx=canvas.getContext('2d');
   const picker=byId('entities'), search=byId('lookup'), panel=byId('inspector');
   const all=[...nodes.values()];
@@ -125,6 +128,25 @@
     return [a,y*Math.cos(pitch)-b*Math.sin(pitch),b*Math.cos(pitch)+y*Math.sin(pitch)];
   }
   let center=[0,0,0];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let flight;
+  function focusNode(node) {
+    cancelAnimationFrame(flight);
+    const start = center.slice();
+    const initialZoom = zoom;
+    const destination = node.pos.slice();
+    const targetZoom = node === root ? 1 : node.hub ? 1.65 : 1.25;
+    const started = performance.now();
+    function step(now) {
+      const progress = reducedMotion.matches ? 1 : Math.min(1, Math.max(0, now - started) / 480);
+      const eased = progress * progress * (3 - 2 * progress);
+      center = start.map((v,i) => v + (destination[i] - v) * eased);
+      zoom = initialZoom + (targetZoom - initialZoom) * eased;
+      draw();
+      if (progress < 1) flight = requestAnimationFrame(step);
+    }
+    step(started);
+  }
   function draw() {
     const w=canvas.clientWidth,h=canvas.clientHeight;
     const [cx,cy,cz]=project(center);
@@ -132,15 +154,20 @@
     const neighbors=new Set(selected.links.map(([n])=>n));
     for(const n of all) {
       const [x,y,z]=project(n.pos);
-      n.scale=Math.min(w,h)*.47*zoom*4/(4-z+cz);
+      n.scale=Math.min(w,h)*.47*zoom*4/Math.max(1,4-z+cz);
       n.x=w/2+(x-cx)*n.scale;
       n.y=h/2+(y-cy)*n.scale;
       n.z=z;
-      n.r=(n.hub||n===root?9:3.7)*Math.min(2,Math.sqrt(zoom))*(1+z*.38);
+      n.r=(n.hub||n===root?9:3.7)*Math.min(2,Math.sqrt(zoom))*Math.max(.5,Math.min(1.65,1+z*.38));
     }
     for(const [a,b] of edges) {
       const active=[a,b].includes(hover||selected);
-      ctx.strokeStyle=colors[b.group]+(active?'aa':selected===root?'31':'12');
+      const gradient = ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+      const opacity = active ? 'bf' : selected===root ? (a.hub?'49':'24') : '10';
+      gradient.addColorStop(0,colors[a.group]+opacity);
+      gradient.addColorStop(1,colors[b.group]+opacity);
+      ctx.strokeStyle=gradient;
+      ctx.lineWidth=active?1.6:0.9;
       ctx.beginPath();
       ctx.moveTo(a.x,a.y);
       ctx.lineTo(b.x,b.y);
@@ -150,7 +177,11 @@
     for(const n of screen) {
       const color=colors[n.group];
       ctx.globalAlpha=selected===root||neighbors.has(n)||n===selected||n===hover?1:.28;
-      ctx.fillStyle=color;
+      const light=ctx.createRadialGradient(n.x-n.r*.3,n.y-n.r*.35,0,n.x,n.y,n.r);
+      light.addColorStop(0,'#ffffff');
+      light.addColorStop(.48,color);
+      light.addColorStop(1,color+'a0');
+      ctx.fillStyle=light;
       ctx.shadowBlur=n.hub||n===selected?15:0;
       ctx.shadowColor=color;
       ctx.beginPath();
@@ -193,8 +224,7 @@
   function choose(n) {
     selected=n;
     hover=null;
-    center=n.pos.slice();
-    zoom=n===root?1:n.hub?1.65:1.25;
+    focusNode(n);
     panel.replaceChildren(make('small',n.type),make('h3',n.label),make('p',n.detail));
     if(n.url) panel.append(link([n.url.startsWith('/')?'Open event record ↗':'View source ↗',n.url]));
     panel.append(make('p',n===root?all.length+' nodes · '+edges.length+' links':n.links.length+' connections'));
@@ -206,11 +236,16 @@
       button.onclick=()=>{search.value='';options();choose(other)};
       panel.append(button);
     }
+    if(!reducedMotion.matches) panel.animate([{opacity:.55},{opacity:1}],{duration:240});
     panel.scrollTop=0;
     picker.value=n.id;
     draw();
   }
-  search.oninput=()=>{const matches=options();if(matches.length) choose(matches[0])};
+  search.oninput=()=>{
+    const matches=options();
+    if(matches.length) choose(matches[0]);
+    else panel.replaceChildren(make('p','No matching nodes. Try a project name, month or technology.'));
+  };
   picker.onchange=()=>{if(picker.value) choose(nodes.get(picker.value))};
   byId('resetView').onclick=()=>{
     search.value='';
@@ -220,6 +255,7 @@
     choose(root);
   };
   function magnify(factor) {
+    cancelAnimationFrame(flight);
     zoom=Math.max(.45,Math.min(8,zoom*factor));
     draw();
   }
@@ -236,6 +272,7 @@
     return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
   }
   canvas.onpointerdown=e=>{
+    cancelAnimationFrame(flight);
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,e);
     if(pointers.size===1) drag={node:hit(e),x:e.clientX,y:e.clientY,moved:false};
@@ -286,4 +323,12 @@
     draw();
   }).observe(canvas);
   byId('resetView').click();
+  for (const button of document.querySelectorAll('[data-node]')) {
+    button.onclick = () => {
+      search.value='';
+      options();
+      choose(nodes.get(button.dataset.node));
+      byId('network').scrollIntoView();
+    };
+  }
 })();

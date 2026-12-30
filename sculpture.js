@@ -14,16 +14,19 @@ async function mountSculpture() {
   scene.add(sculpture);
 
   // Continuous trefoil with a polished, directional finish.
-  const geometry = new THREE.TorusKnotGeometry(0.92, 0.31, 240, 36, 2, 3);
+  const geometry = new THREE.TorusKnotGeometry(0.92, 0.285, 420, 56, 2, 3);
   const material = new THREE.ShaderMaterial({
     vertexShader: `
       varying vec3 surface;
+      varying vec2 strip;
       void main() {
+        strip = uv;
         surface = normalMatrix * normal;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: `
       varying vec3 surface;
+      varying vec2 strip;
       void main() {
         vec3 n = normalize(surface);
         float band = dot(n, normalize(vec3(-0.6, 0.85, 0.5)));
@@ -31,6 +34,13 @@ async function mountSculpture() {
         color = mix(color, vec3(0.72, 0.91, 1.0), smoothstep(0.15, 0.69, band));
         color += vec3(0.52, 0.65, 0.74) * pow(max(band, 0.0), 12.0);
         color += vec3(0.24, 0.17, 0.32) * pow(1.0 - abs(n.z), 3.0);
+        // Narrow circumferential ridges pick up a second strip light.
+        float groove = cos(strip.x * 6.283185 * 118.0);
+        float rim = pow(1.0 - abs(n.z), 2.0);
+        float light = max(0.0, dot(n, normalize(vec3(0.85, -0.35, 0.46))));
+        color *= 0.86 + 0.12 * groove;
+        color += vec3(0.61, 0.83, 1.0) * pow(light, 18.0);
+        color += vec3(0.48, 0.57, 0.95) * rim;
         gl_FragColor = vec4(color, 1.0);
       }`
   });
@@ -42,11 +52,14 @@ async function mountSculpture() {
   let last = 0;
   let target = 0;
   let tilt = 0;
+  let targetPitch = 0;
+  let pitch = 0;
   function render(now = 0) {
     if (moving && last) angle += Math.min((now - last) / 1000, 0.05) * 0.21;
     last = now;
     tilt += (target - tilt) * 0.055;
-    sculpture.rotation.set(0.28, angle + tilt, -0.46);
+    pitch += (targetPitch - pitch) * 0.055;
+    sculpture.rotation.set(0.28 + pitch, 0.18 + Math.sin(angle) * 0.7 + tilt, -0.46 + angle * 0.34);
     renderer.render(scene, camera);
   }
   function sync() {
@@ -71,9 +84,12 @@ async function mountSculpture() {
   control.addEventListener("click", () => { moving = !moving; sync(); });
   preference.addEventListener("change", () => { moving = !preference.matches; sync(); });
   frame.addEventListener("pointermove", event => {
-    if (event.pointerType === "mouse" && moving) target = (event.offsetX / frame.clientWidth - 0.5) * 0.7;
+    if (event.pointerType !== "mouse" || !moving) return;
+    const rect = frame.getBoundingClientRect();
+    target = ((event.clientX - rect.left) / rect.width - 0.5) * 0.92;
+    targetPitch = ((event.clientY - rect.top) / rect.height - 0.5) * 0.78;
   });
-  frame.addEventListener("pointerleave", () => { target = 0; });
+  frame.addEventListener("pointerleave", () => { target = targetPitch = 0; });
   canvas.addEventListener("webglcontextlost", () => {
     renderer.setAnimationLoop(null);
     fallback.hidden = false;
