@@ -1,0 +1,15 @@
+#network{max-width:none;padding-top:64px}
+.graph-tools,.zoom{display:flex;gap:8px;font-size:15px;flex-wrap:wrap;margin-bottom:16px}
+#entities{flex:1;min-width:150px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 320px;background:#090f20;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.scene{position:relative;height:640px;background:radial-gradient(ellipse at center,#18254480,transparent 75%),radial-gradient(#829ac021 1px,transparent 1px) 0 0/22px 22px}
+#space{height:100%;width:100%;touch-action:none;cursor:grab}
+#space:active{cursor:grabbing}
+.zoom{position:absolute;bottom:0;left:16px;font-size:22px}
+.zoom button{width:44px}
+#inspector{padding:22px;background:#101727;overflow:auto;max-height:640px;overflow-wrap:anywhere;font-size:15px}
+#inspector h3{font-size:25px;line-height:1.16;margin:10px 0}
+#inspector p{margin:14px 0}
+#inspector button{display:block;text-align:left;border:0;border-top:1px solid var(--line);padding:12px 0;border-radius:0;width:100%;background:none}
+#inspector small{display:block;font-size:13px}
+@media(max-width:900px){.workspace{display:block}.scene{height:440px}#inspector{max-height:380px}#lookup{width:100%}}

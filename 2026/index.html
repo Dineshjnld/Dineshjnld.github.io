@@ -9,7 +9,7 @@
 <script defer src="data.js"></script>
 <script defer src="year.js"></script>
 <script defer src="orbit.js"></script>
-</head>
+<link rel="stylesheet" href="network.css"><script defer src="connections.js"></script><script defer src="network.js"></script></head>
 <body>
 <header><a class="brand" href="/">✳ &nbsp; Jonnalagadda Dinesh</a><nav><a href="#build">Projects</a><a href="#events">Hackathons</a><a href="#people">Community</a></nav><a href="/">Portfolio ↗</a></header>
 <main>
@@ -18,11 +18,28 @@
 <small>Hyderabad, India &nbsp; / &nbsp; Jan 1 – Dec 30</small>
 <h1>2026<span>Year in review</span></h1>
 <p>I started the year entering hackathons. By December, I’d won at NeuroSAN, helped run three events and been selected to lead AI Tinkerers Vijayawada.</p>
-<a class="cta" href="#build">Explore the year &nbsp; ↓</a>
+<a class="cta" href="#network">Explore the graph &nbsp; ↓</a>
 </div>
 <figure><canvas aria-label="Rotating 3D sculpture of twelve gold and blue filaments, one per month, with a point of light for each GitHub contribution."></canvas><figcaption>580 contributions · 12 monthly orbits <button id="motion">Pause</button></figcaption></figure>
 </div>
 <div class="stats"><a href="#events">72<span>Competition records</span></a><a href="#code">14<span>Merged pull requests</span></a><a href="#learning">7<span>Professional certifications</span></a><a href="#people">5,297<span>LinkedIn followers</span></a></div>
+<section id="network">
+<small>Interactive 3D graph</small>
+<h2>How it all connects</h2>
+<div class="graph-tools">
+<input id="lookup" type="search" placeholder="Search the graph" aria-label="Search graph nodes">
+<select id="entities" aria-label="Select a node"></select>
+<button id="resetView">Reset view</button>
+</div>
+<div class="workspace">
+<div class="scene">
+<canvas id="space" aria-label="3D network. Use the searchable node selector for keyboard navigation."></canvas>
+<div class="zoom"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button></div>
+</div>
+<aside id="inspector" aria-live="polite"></aside>
+</div>
+<p class="note">Drag the background to rotate or a node to move it. Scroll or pinch to zoom. Select any node to follow its connections.</p>
+</section>
 <section id="build"><small>Projects</small><h2>What I built</h2>
 <p>I work on production data pipelines at Cognizant. This year I explored how voice interfaces and AI agents could help people respond when something goes wrong.</p>
 <article><h3><a href="https://github.com/Dineshjnld/build-with-gemini">BatchRelay ↗</a></h3><div>A voice-first assistant for triaging ETL incidents. Google’s Gemini hackathon shortlisted the idea for prototyping and offered $100 in cloud credits.</div></article>
